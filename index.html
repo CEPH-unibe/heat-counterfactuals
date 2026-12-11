@@ -62,7 +62,7 @@ footer{max-width:1080px;margin:0 auto;padding:0 1.25rem 2rem;color:var(--muted);
     <div class="card"><h3>Your path</h3><div id="path"></div></div>
   </aside>
 </main>
-<footer>Climate Epidemiology and Public Health group (CEPH), University of Bern. Draft: content is still being developed.</footer>
+<footer>A product of the TACTIC project. Developed by the Climate Epidemiology and Public Health group (CEPH), University of Bern.</footer>
 
 <script>
 /*
@@ -83,7 +83,8 @@ const TREE = {
       question: "Are you interested in a specific event or a general trend?",
       note:
         "**Event:** an event can last a couple of days or several years. Here, an event refers to something that was actually observed, such as the 2026 super El Niño or the hot summer of 2003 in Europe. Example: [Vicedo-Cabrera et al. 2023](https://iopscience.iop.org/article/10.1088/1748-9326/ace0d0).\n\n" +
-        "**Trend:** a trend analysis looks at the general relationship or association, without making claims about specific effects at specific times. Example: [Vicedo-Cabrera et al. 2021](https://www.nature.com/articles/s41558-021-01058-x).",
+        "**Trend:** a trend analysis looks at the general relationship or association, without making claims about specific effects at specific times. Example: [Vicedo-Cabrera et al. 2021](https://www.nature.com/articles/s41558-021-01058-x).\n\n" + 
+        "Climate scientists call this the *conditioning* of the exposure. For example, if you are interest in the contribution of climate change and the subsequent health impacts of a very specific heat wave, then you need highly conditioned data. In a general trend analysis, you have very low conditioning because you only need the distribution of the exposure to match the observed exposure.",
       answers: [
         { label: "Event", next: "id2" },
         { label: "Trend", next: "id3" }
@@ -91,7 +92,7 @@ const TREE = {
     },
 
     id2: {
-      question: "Are you interested in the health outcomes of a specific weather event (days to weeks) or of a longer time series (year or years)?",
+      question: "What is the timescale of the event/exposure? weather event (days to weeks) or a longer time series (year or years)?",
       note: "",
       answers: [
         { label: "Days to weeks", next: "id4" },
