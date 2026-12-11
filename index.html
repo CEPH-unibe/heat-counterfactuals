@@ -94,11 +94,11 @@ const TREE = {
     },
 
     id2: {
-      question: "What is the timescale of the event/exposure? weather event (days to weeks) or a longer time series (year or years)?",
+      question: "How long is the event you want to study: a few days to weeks, or one or more years?",
       note: "",
       answers: [
-        { label: "Days to weeks", next: "id4" },
-        { label: "Year(s)", next: "id5" }
+        { label: "A few days to weeks", next: "id4" },
+        { label: "One or more year(s)", next: "id5" }
       ]
     },
 
@@ -120,9 +120,57 @@ const TREE = {
 
     id4: {
       end: true,
-      title: "Your options",
-      text: "You can create a delta value that you subtract from your observed (factual) exposure, using analogues, forecasts, ATTRICI, or nudged climate simulations."
-    },
+      title: "Your options for a specific event lasting days to weeks",
+  text:
+    "**Your answers so far:** you are interested in one specific, observed event that lasts a few days to weeks, such as a single heat wave. You keep the real event in your study and build a counterfactual version of it, meaning the same event in a world without climate change. In most options below, you do this by subtracting a **delta** from the observed temperatures. The delta is the difference between temperatures with and without climate change. There are four ways to obtain the counterfactual.\n\n" +
+
+    "**Option 1: Analogues (similar weather patterns in a cooler climate)**\n\n" +
+    "In short: you look into the past, when the climate was cooler, for days with the same large-scale weather pattern as your event. You then compare how hot those days were with how hot they are today under the same pattern. The difference shows how much climate change made this type of event hotter. This is the idea behind ClimaMeter by Davide Faranda and colleagues. It compares similar weather patterns (the air pressure pattern near the ground) in an earlier period and a recent period, using reanalysis data. It needs only observation-based data, so it is fast and easy to reproduce.\n\n" +
+    "**Limits:** it only works for short events (up to about 2 weeks). It also assumes that the earlier period was a world with little climate change.\n\n" +
+    "How to apply it:\n\n" +
+    "1. Establish the temperature-mortality relationship (the exposure-response function) using observed daily temperature and daily mortality counts.\n\n" +
+    "2. Define the observed event, for example the heat wave that started on 26 May 2026 in Southern France.\n\n" +
+    "3. Identify similar events in the past based on their weather patterns, using reanalysis or hindcast data and following the ClimaMeter method.\n\n" +
+    "4. Derive the correction function (the delta). This can be a simple subtraction of averages, or differences specific to the location and day.\n\n" +
+    "5. Construct the counterfactual by applying the correction function to the observed temperature series.\n\n" +
+    "6. Calculate heat-related mortality for the observed event and for the counterfactual event.\n\n" +
+    "7. Attribution: compare the two mortality numbers. The difference is the heat-related mortality attributable to climate change.\n\n" +
+    "For the method, see [Faranda et al. 2022](https://doi.org/10.5194/wcd-3-1311-2022).\n\n" +
+
+    "**Option 2: ATTRICI (statistical removal of the local climate signal)**\n\n" +
+    "In short: you estimate how much the local climate has shifted over time and remove this shift from the observed temperature series. ATTRICI does this by linking long-term local changes to the rise in global mean temperature, and it keeps the day-to-day variability of the real weather. How to apply it:\n\n" +
+    "1. Establish the temperature-mortality relationship (the exposure-response function) using observed daily temperature and daily mortality counts.\n\n" +
+    "2. Get temperature time series for the factual scenario at the grid point closest to your study location.\n\n" +
+    "3. Derive the correction function (the delta) from observational data by linearly regressing global on local warming. This can be a simple subtraction, quantile mapping, or something more complex.\n\n" +
+    "4. Construct the counterfactual by applying the correction function to the observed temperature series.\n\n" +
+    "5. Calculate heat-related mortality for the observed series and for the counterfactual series.\n\n" +
+    "6. Attribution: compare the two mortality numbers. The difference is the heat-related mortality attributable to climate change.\n\n" +
+    "This method has been applied by [Vicedo-Cabrera et al. 2023](https://iopscience.iop.org/article/10.1088/1748-9326/ace0d0) and [Stuart-Smith et al. 2025](https://doi.org/10.1007/s10584-025-04011-5). The data you need are openly available (see [ATTRICI, Mengel et al. 2021](https://doi.org/10.5194/gmd-14-5269-2021) and [ISIMIP](https://data.isimip.org)), and a step-by-step tutorial is available on [GitHub](https://github.com/tinojona/Linear-regression-for-local-warming-estimates).\n\n" +
+
+    "**Option 3: Nudged climate model data**\n\n" +
+    "In short: a climate model is forced with the observed weather pattern. The model's large-scale winds are gently pulled towards a record of the real weather (a reanalysis such as ERA5), so the simulated weather follows the real weather day by day. The model is then run twice, once with present-day conditions (factual) and once with conditions without human-caused climate change (counterfactual). Because both runs follow the same real weather pattern, the difference between them shows what climate change did to the real events.\n\n" +
+    "Examples of nudged datasets that follow ERA5: the Destination Earth storyline simulations (IFS-FESOM model, present day versus a ~1950 climate) and CESM2 simulations nudged to ERA5 winds (historical versus pre-industrial forcing, Pfleiderer et al. 2026). For the method, see [van Garderen et al. 2021](https://nhess.copernicus.org/articles/21/171/2021/nhess-21-171-2021.html). How to apply it:\n\n" +
+    "1. Establish the temperature-mortality relationship using observed daily temperature and daily mortality counts.\n\n" +
+    "2. Get temperature time series for the factual scenario at the grid point closest to your study location from observational data.\n\n" +
+    "3. Derive the correction function (the delta) as the daily difference between the two simulations of the nudging experiment. \n\n" +
+    "4. Construct the counterfactual by applying the correction function to the observed temperature series.\n\n" +
+    "5. Calculate heat-related mortality for the observed series and for the counterfactual series.\n\n" +
+    "6. Attribution: compare the two mortality numbers.\n\n" +
+
+    "**Option 4: Forecast-based attribution storylines**\n\n" +
+    "In short: a weather forecast model is re-run for your event with the same large-scale weather situation (the same synoptic conditions), but in a colder world, for example with colder sea surface temperatures. The difference between the original run and the colder run shows how much warmer the event became because of climate change.\n\n" +
+    "**Limits:** you need to run a weather model yourself, which is computationally expensive. Methods that use AI weather models are emerging and are much cheaper, but they are still being developed. This approach has not yet been applied to heat-related mortality attribution.",
+  note:
+    "**Delta:** the difference between temperatures with and without climate change. You subtract it from the observed series to get the counterfactual.\n\n" +
+    "**Factual and counterfactual:** the factual is the world as it was (with observed emissions). The counterfactual is the same world without climate change.\n\n" +
+    "**Analogue:** a past day (or event) with a very similar large-scale weather pattern as your event.\n\n" +
+    "**Weather pattern (synoptic conditions):** the large-scale arrangement of high and low pressure systems that steers the weather over a region.\n\n" +
+    "**Reanalysis (ERA5):** a gap-free record of past weather, reconstructed by combining observations with a weather model.\n\n" +
+    "**Hindcast:** a model simulation of the past, used to find or test past weather situations.\n\n" +
+    "**Nudging:** gently pushing a climate model towards the real large-scale weather, so that the simulated weather follows the real weather.\n\n" +
+    "**Sea surface temperature (SST):** the temperature of the upper layer of the ocean. It strongly influences the weather above it.\n\n" +
+    "**Storyline:** a simulation that asks what a specific event would have looked like under different climate conditions, instead of asking how likely it is."
+},
 
     id5: {
       end: true,
