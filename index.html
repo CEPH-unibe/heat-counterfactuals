@@ -26,7 +26,7 @@ h2{margin:0 0 1.2rem;font:600 1.4rem/1.35 Georgia,"Times New Roman",serif;outlin
 .nav button:hover{border-color:var(--ink)}
 .primary{background:var(--heat)!important;border-color:var(--heat)!important;color:#fff!important}
 .primary:hover{background:var(--heat-dark)!important}
-button:focus-visible,a:focus-visible,h2:focus-visible{outline:3px solid #1d63d6;outline-offset:2px}
+button:focus-visible,a:focus-visible,h2:focus-visible,summary:focus-visible{outline:3px solid #1d63d6;outline-offset:2px}
 aside{position:sticky;top:1rem;display:grid;gap:1rem}
 aside h3{margin:0 0 .6rem;font-size:1rem}
 aside p{margin:0 0 .7rem;font-size:.93rem}
@@ -38,15 +38,33 @@ a{color:var(--heat-dark)}
 .path .q{color:var(--muted);display:block}
 .path .a{font-weight:600}
 .link-btn{padding:0;border:0;background:none;color:var(--heat-dark);text-decoration:underline;font-size:.85rem}
-.result{background:var(--heat-soft);border-radius:6px;padding:1rem 1.1rem;margin:0 0 1.4rem}
-.result p{margin:0}
+
+/* End nodes: smaller text, spaced and collapsible options */
+.endtext{font-size:.94rem}
+.result{background:var(--heat-soft);border-radius:6px;padding:1rem 1.1rem;margin:0 0 1.6rem}
+.result p{margin:0 0 .8rem}
+.result p:last-child{margin-bottom:0}
+.hint{margin:0 0 .8rem;color:var(--muted);font-size:.88rem}
+.options{display:grid;gap:1.1rem;margin:0 0 1.8rem}
+details.opt{border:1px solid var(--line);border-radius:6px;background:var(--card)}
+details.opt:hover{border-color:var(--heat)}
+details.opt[open]{border-left:4px solid var(--heat)}
+details.opt summary{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.95rem 1.1rem;font-weight:600;cursor:pointer;list-style:none}
+details.opt summary::-webkit-details-marker{display:none}
+details.opt summary::after{content:"Show details";flex:none;font-weight:400;font-size:.85rem;color:var(--heat-dark);text-decoration:underline}
+details.opt[open] summary::after{content:"Hide details"}
+details.opt[open] summary{border-bottom:1px solid var(--line)}
+.opt-body{padding:1.1rem 1.2rem 1.2rem}
+.opt-body p{margin:0 0 .9rem}
+.opt-body p:last-child{margin-bottom:0}
+
 .summary{margin:0 0 1.4rem;padding:0;list-style:none;display:grid;gap:.8rem}
 .summary .q{display:block;color:var(--muted);font-size:.9rem}
 .summary .a{font-weight:600}
 h3.sub{margin:0 0 .6rem;font-size:1rem}
 footer{max-width:1080px;margin:0 auto;padding:0 1.25rem 2rem;color:var(--muted);font-size:.85rem}
 @media (max-width:820px){main.wrap{grid-template-columns:1fr}aside{position:static}}
-@media print{aside,.nav{display:none}main.wrap{display:block}body{background:#fff}}
+@media print{aside,.nav,.hint{display:none}main.wrap{display:block}body{background:#fff}details.opt summary::after{content:""}}
 </style>
 </head>
 <body>
@@ -71,10 +89,14 @@ footer{max-width:1080px;margin:0 auto;padding:0 1.25rem 2rem;color:var(--muted);
   Question node:
     id: { question: "...", note: "side explanation", answers: [ { label: "...", next: "other_id" }, ... ] }
   End node (result):
-    id: { end: true, title: "...", text: "..." }
+    id: { end: true, title: "...", text: "...", note: "..." }
 
   Text rules: a blank line starts a new paragraph.
   Links: [link text](https://example.org)
+  End nodes: a paragraph that starts with **Option 1: ... (bold, on its own line)
+  becomes a collapsible option. Everything after it, up to the next
+  **Option paragraph, is hidden until the reader opens that option.
+  Text before the first option is the always-visible introduction.
 */
 const TREE = {
   start: "id1",
@@ -104,11 +126,11 @@ const TREE = {
 
     id3: {
       question: "Do you need to know what happened in specific real years, or is a picture for the whole period enough?",
-      note:  
+      note:
     "**Observed impacts:** your analysis starts from the temperatures that actually occurred and removes the effect of climate change from them. You keep the real days and years, so you can report the health impacts for specific years.\n\n" +
     "**Simulated impacts:** you do not use the observed temperatures at all. Instead, you compare climate model simulations of two worlds.\n\n" +
     "How it works: you compare the distributions of climate model simulations with and without climate change. A distribution describes how often each temperature occurs over a whole period, for example how many very hot days there are per summer.\n\n" +
-    "Factual:** climate model output that assumes the emissions that really happened. It has about the same temperature distribution as the real observations, but not the same events. A hot summer in the model does not correspond to a real hot summer such as 2003.\n\n" +
+    "Factual: climate model output that assumes the emissions that really happened. It has about the same temperature distribution as the real observations, but not the same events. A hot summer in the model does not correspond to a real hot summer such as 2003.\n\n" +
     "Counterfactual: climate model output for a world without human-caused (anthropogenic) climate change, meaning without the greenhouse gas emissions from human activity.\n\n" +
     "Possible research question: what percentage of the health impacts during a given period (around 20 years) can be attributed to human-caused climate change?\n\n" +
     "Limitation: because simulated events do not match real events, you cannot extract the health impacts for specific years, only for the period as a whole.",
@@ -121,7 +143,7 @@ const TREE = {
     id4: {
       end: true,
       title: "Your options for a specific event lasting days to weeks",
-  text:
+      text:
     "**Your answers so far:** you are interested in one specific, observed event that lasts a few days to weeks, such as a single heat wave. You keep the real event in your study and build a counterfactual version of it, meaning the same event in a world without climate change. In most options below, you do this by subtracting a **delta** from the observed temperatures. The delta is the difference between temperatures with and without climate change. There are four ways to obtain the counterfactual.\n\n" +
 
     "**Option 1: Analogues (similar weather patterns in a cooler climate)**\n\n" +
@@ -152,7 +174,7 @@ const TREE = {
     "Examples of nudged datasets that follow ERA5: the Destination Earth storyline simulations (IFS-FESOM model, present day versus a ~1950 climate) and CESM2 simulations nudged to ERA5 winds (historical versus pre-industrial forcing, Pfleiderer et al. 2026). For the method, see [van Garderen et al. 2021](https://nhess.copernicus.org/articles/21/171/2021/nhess-21-171-2021.html). How to apply it:\n\n" +
     "1. Establish the temperature-mortality relationship using observed daily temperature and daily mortality counts.\n\n" +
     "2. Get temperature time series for the factual scenario at the grid point closest to your study location from observational data.\n\n" +
-    "3. Derive the correction function (the delta) as the daily difference between the two simulations of the nudging experiment. \n\n" +
+    "3. Derive the correction function (the delta) as the daily difference between the two simulations of the nudging experiment.\n\n" +
     "4. Construct the counterfactual by applying the correction function to the observed temperature series.\n\n" +
     "5. Calculate heat-related mortality for the observed series and for the counterfactual series.\n\n" +
     "6. Attribution: compare the two mortality numbers.\n\n" +
@@ -160,7 +182,7 @@ const TREE = {
     "**Option 4: Forecast-based attribution storylines**\n\n" +
     "In short: a weather forecast model is re-run for your event with the same large-scale weather situation (the same synoptic conditions), but in a colder world, for example with colder sea surface temperatures. The difference between the original run and the colder run shows how much warmer the event became because of climate change.\n\n" +
     "**Limits:** you need to run a weather model yourself, which is computationally expensive. Methods that use AI weather models are emerging and are much cheaper, but they are still being developed. This approach has not yet been applied to heat-related mortality attribution.",
-  note:
+      note:
     "**Delta:** the difference between temperatures with and without climate change. You subtract it from the observed series to get the counterfactual.\n\n" +
     "**Factual and counterfactual:** the factual is the world as it was (with observed emissions). The counterfactual is the same world without climate change.\n\n" +
     "**Analogue:** a past day (or event) with a very similar large-scale weather pattern as your event.\n\n" +
@@ -170,12 +192,12 @@ const TREE = {
     "**Nudging:** gently pushing a climate model towards the real large-scale weather, so that the simulated weather follows the real weather.\n\n" +
     "**Sea surface temperature (SST):** the temperature of the upper layer of the ocean. It strongly influences the weather above it.\n\n" +
     "**Storyline:** a simulation that asks what a specific event would have looked like under different climate conditions, instead of asking how likely it is."
-},
+    },
 
-id5: {
-  end: true,
-  title: "Your options for a specific event lasting one or more years",
-  text:
+    id5: {
+      end: true,
+      title: "Your options for a specific event lasting one or more years",
+      text:
     "**Your answers so far:** you are interested in one specific, observed event that lasts one or more years, such as a long hot period. You keep the real event in your study and build a counterfactual version of it, meaning the same event in a world without climate change. You do this by subtracting a **delta** from the observed temperatures. The delta is the difference between temperatures with and without climate change. Options that only work for short events of days to weeks, such as analogues and forecast-based storylines, are not suitable here. There are two ways to obtain the counterfactual.\n\n" +
 
     "**Option 1: ATTRICI (statistical removal of the local climate signal)**\n\n" +
@@ -197,19 +219,18 @@ id5: {
     "4. Construct the counterfactual by applying the correction function to the observed temperature series.\n\n" +
     "5. Calculate heat-related mortality for the observed series and for the counterfactual series.\n\n" +
     "6. Attribution: compare the two mortality numbers.",
-  note:
+      note:
     "**Delta:** the difference between temperatures with and without climate change. You subtract it from the observed series to get the counterfactual.\n\n" +
     "**Factual and counterfactual:** the factual is the world as it was (with observed emissions). The counterfactual is the same world without climate change.\n\n" +
     "**Reanalysis (ERA5):** a gap-free record of past weather, reconstructed by combining observations with a weather model.\n\n" +
     "**Nudging:** gently pushing a climate model towards the real large-scale weather, so that the simulated weather follows the real weather."
-},
+    },
 
     id6: {
       end: true,
       title: "Your options: subtract a delta from the observed temperatures",
-      text: 
-        
-        "**Your answers so far:** you are interested in a general trend, and you want to keep the real observed temperatures and health impacts in your study. This means you build your counterfactual by subtracting a **delta** from the observed temperature series. The delta is the difference between temperatures with and without climate change. Every real day stays in your data, so you can report health impacts for specific years. You can obtain the delta in two ways.\n\n" +
+      text:
+    "**Your answers so far:** you are interested in a general trend, and you want to keep the real observed temperatures and health impacts in your study. This means you build your counterfactual by subtracting a **delta** from the observed temperature series. The delta is the difference between temperatures with and without climate change. Every real day stays in your data, so you can report health impacts for specific years. You can obtain the delta in two ways.\n\n" +
 
     "**Option 1: ATTRICI (statistical removal of the local climate signal)**\n\n" +
     "In short: you estimate how much the local climate has shifted over time and remove this shift from the observed temperature series. ATTRICI does this by linking long-term local changes to the rise in global mean temperature, and it keeps the day-to-day variability of the real weather. How to apply it:\n\n" +
@@ -226,21 +247,21 @@ id5: {
     "Examples of nudged datasets that follow ERA5: the Destination Earth storyline simulations (IFS-FESOM model, present day versus a ~1950 climate) and CESM2 simulations nudged to ERA5 winds (historical versus pre-industrial forcing, Pfleiderer et al. 2026). For the method, see [van Garderen et al. 2021](https://nhess.copernicus.org/articles/21/171/2021/nhess-21-171-2021.html). How to apply it:\n\n" +
     "1. Establish the temperature-mortality relationship using observed daily temperature and daily mortality counts.\n\n" +
     "2. Get temperature time series for the factual scenario at the grid point closest to your study location from observational data.\n\n" +
-    "3. Derive the correction function (the delta) as the daily difference between the two simulations of the nudging experiment. \n\n" +
+    "3. Derive the correction function (the delta) as the daily difference between the two simulations of the nudging experiment.\n\n" +
     "4. Construct the counterfactual by applying the correction function to the observed temperature series.\n\n" +
     "5. Calculate heat-related mortality for the observed series and for the counterfactual series.\n\n" +
     "6. Attribution: compare the two mortality numbers.",
-  note:
+      note:
     "**Delta:** the difference between temperatures with and without climate change. You subtract it from the observed series to get the counterfactual.\n\n" +
     "**Factual and counterfactual:** the factual is the world as it was (with observed emissions). The counterfactual is the same world without climate change.\n\n" +
     "**Reanalysis (ERA5):** a gap-free record of past weather, reconstructed by combining observations with a weather model.\n\n" +
-    "**Nudging:** gently pushing a climate model towards the real large-scale weather, so that the simulated weather follows the real weather.\n\n"
-},
+    "**Nudging:** gently pushing a climate model towards the real large-scale weather, so that the simulated weather follows the real weather."
+    },
 
     id7: {
       end: true,
       title: "Your option: compare climate model simulations with and without climate change",
-  text:
+      text:
     "**Your answers so far:** you are interested in a general trend, and you decided not to use the observed temperatures directly. Instead, you work with climate model simulations. This means you can describe the health impacts for a whole period, but not for specific real years or events.\n\n" +
 
     "**How it works:** you compare the distributions of climate model simulations with and without climate change. You calculate the health impacts for each simulated world and compare the two results.\n\n" +
@@ -255,7 +276,7 @@ id5: {
     "5. Attribution: compare the heat-related mortality numbers of the two climate periods. The difference is the part attributable to climate change.\n\n" +
 
     "**Example study:** [Vicedo-Cabrera et al. 2021](https://www.nature.com/articles/s41558-021-01058-x).",
-  note:
+      note:
     "**Climate period:** a long stretch of years (for example around 20 years) used to describe the typical climate. Individual years or days are not the focus.\n\n" +
     "**Distribution:** how often each temperature occurs over a whole period, for example how many very hot days there are per summer.\n\n" +
     "**Factual and counterfactual:** the factual is the world with the emissions that really happened. The counterfactual is the same world without human-caused climate change.\n\n" +
@@ -280,6 +301,23 @@ function fmt(s){
       .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>')
       .replace(/(^|[\s(])(https?:\/\/[^\s<)]+)/g,'$1<a href="$2" target="_blank" rel="noopener">$2</a>')
     + "</p>").join("");
+}
+
+// End-node text: intro stays visible, each "**Option N" block becomes a collapsible section.
+function endBody(text){
+  const paras = (text||"").split(/\n\s*\n/), intro = [], opts = [];
+  paras.forEach(p => {
+    const t = p.trim();
+    if(/^\*\*Option \d+/.test(t)) opts.push({title:t, body:[]});
+    else if(opts.length) opts[opts.length-1].body.push(t);
+    else intro.push(t);
+  });
+  if(!opts.length) return '<div class="result endtext">'+fmt(text)+'</div>';
+  return '<div class="result endtext">'+fmt(intro.join("\n\n"))+'</div>'+
+    '<p class="hint">Select an option to see how it works.</p>'+
+    '<div class="options endtext">'+opts.map(o =>
+      '<details class="opt"><summary>'+esc(o.title.replace(/\*\*/g,""))+'</summary>'+
+      '<div class="opt-body">'+fmt(o.body.join("\n\n"))+'</div></details>').join("")+'</div>';
 }
 
 function answered(){ // [{q, a}] for each completed step
@@ -307,7 +345,7 @@ function render(){
     const items = answered().map(s => '<li><span class="q">'+esc(s.q)+'</span><span class="a">'+esc(s.a)+'</span></li>').join("");
     main.innerHTML =
       '<p class="step">Result</p><h2 tabindex="-1" id="h">'+esc(n.title||"Result")+'</h2>'+
-      '<div class="result">'+fmt(n.text)+'</div>'+
+      endBody(n.text)+
       '<h3 class="sub">Your answers</h3><ol class="summary">'+items+'</ol>'+
       nav('<button type="button" id="copy" class="primary">Copy summary</button><button type="button" id="print">Print</button>');
   } else {
@@ -335,6 +373,8 @@ function render(){
 
   if(picks.length) $("h").focus();
 }
+// Open all options when printing, so nothing is missing on paper.
+window.addEventListener("beforeprint", () => document.querySelectorAll("details.opt").forEach(d => d.open = true));
 render();
 </script>
 </body>
