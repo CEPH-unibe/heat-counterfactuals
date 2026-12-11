@@ -80,11 +80,13 @@ const TREE = {
   start: "id1",
   nodes: {
     id1: {
-      question: "Are you interested in a specific event or a general trend?",
+      question: "Level of conditioning: are you interested in a specific event or a general trend?",
       note:
-        "**Event:** an event can last a couple of days or several years. Here, an event refers to something that was actually observed, such as the 2026 super El Niño or the hot summer of 2003 in Europe. Example: [Vicedo-Cabrera et al. 2023](https://iopscience.iop.org/article/10.1088/1748-9326/ace0d0).\n\n" +
-        "**Trend:** a trend analysis looks at the general relationship or association, without making claims about specific effects at specific times. Example: [Vicedo-Cabrera et al. 2021](https://www.nature.com/articles/s41558-021-01058-x).\n\n" + 
-        "Climate scientists call this the *conditioning* of the exposure. For example, if you are interest in the contribution of climate change and the subsequent health impacts of a very specific heat wave, then you need highly conditioned data. In a general trend analysis, you have very low conditioning because you only need the distribution of the exposure to match the observed exposure.",
+  "**Event:** you want to know how climate change affected a specific, observed episode, for example the hot summer of 2003 in Europe or the 2026 super El Niño. An event can last a few days or several years. Example: [Vicedo-Cabrera et al. 2023](https://iopscience.iop.org/article/10.1088/1748-9326/ace0d0).\n\n" +
+  "**Trend:** you want to know how climate change has shaped health impacts in general, without making claims about what happened on specific days or in specific years. Example: [Vicedo-Cabrera et al. 2021](https://www.nature.com/articles/s41558-021-01058-x).\n\n" +
+  "Climate scientists call this choice the **level of conditioning**. It describes how closely your counterfactual (a simulation of the same period without climate change) has to match the real weather you observed.\n\n" +
+  "**High conditioning:** for a single heat wave, the counterfactual must follow the observed event closely, so that only the effect of climate change is removed.\n\n" +
+  "**Low conditioning:** for a general trend, it is enough that the overall distribution of the exposure (here, temperature) matches the observations. Individual days do not need to match.",
       answers: [
         { label: "Event", next: "id2" },
         { label: "Trend", next: "id3" }
@@ -101,18 +103,25 @@ const TREE = {
     },
 
     id3: {
-      question: "Do you want to keep the observed impacts in your study, or are you fine with simulating a statistical distribution of observed and counterfactual impacts?",
-      note: "If you do not keep the observed impacts, you cannot extract the health impacts for specific years.",
+      question: "Do you need to know what happened in specific real years, or is a picture for the whole period enough?",
+      note:  
+    "**Observed impacts:** your analysis starts from the temperatures that actually occurred and removes the effect of climate change from them. You keep the real days and years, so you can report the health impacts for specific years.\n\n" +
+    "**Simulated impacts:** you do not use the observed temperatures at all. Instead, you compare climate model simulations of two worlds.\n\n" +
+    "How it works: you compare the distributions of climate model simulations with and without climate change. A distribution describes how often each temperature occurs over a whole period, for example how many very hot days there are per summer.\n\n" +
+    "Factual:** climate model output that assumes the emissions that really happened. It has about the same temperature distribution as the real observations, but not the same events. A hot summer in the model does not correspond to a real hot summer such as 2003.\n\n" +
+    "Counterfactual: climate model output for a world without human-caused (anthropogenic) climate change, meaning without the greenhouse gas emissions from human activity.\n\n" +
+    "Possible research question: what percentage of the health impacts during a given period (around 20 years) can be attributed to human-caused climate change?\n\n" +
+    "Limitation: because simulated events do not match real events, you cannot extract the health impacts for specific years, only for the period as a whole.",
       answers: [
-        { label: "True observed impacts", next: "id6" },
-        { label: "Simulated impacts", next: "id7" }
+        { label: "Observed temperatures (real days and years)", next: "id6" },
+        { label: "Simulated temperatures (climate models)", next: "id7" }
       ]
     },
 
     id4: {
       end: true,
       title: "Your options",
-      text: "These are your options for creating counterfactual temperatures. You can create a delta value that you subtract from your observed (factual) exposure, using analogues, forecasts, ATTRICI, or nudged climate simulations."
+      text: "You can create a delta value that you subtract from your observed (factual) exposure, using analogues, forecasts, ATTRICI, or nudged climate simulations."
     },
 
     id5: {
@@ -123,9 +132,36 @@ const TREE = {
 
     id6: {
       end: true,
-      title: "Your options",
-      text: "These are your options for creating counterfactual temperatures. You can create a delta value that you subtract from your observed (factual) exposure, using ATTRICI or nudged climate simulations."
-    },
+      title: "Your options: subtract a delta from the observed temperatures",
+      text: 
+        
+        "**Your answers so far:** you are interested in a general trend, and you want to keep the real observed temperatures and health impacts in your study. This means you build your counterfactual by subtracting a **delta** from the observed temperature series. The delta is the difference between temperatures with and without climate change. Every real day stays in your data, so you can report health impacts for specific years. You can obtain the delta in two ways.\n\n" +
+
+    "**Option 1: ATTRICI (statistical removal of the local climate signal)**\n\n" +
+    "In short: you estimate how much the local climate has shifted over time and remove this shift from the observed temperature series. ATTRICI does this by linking long-term local changes to the rise in global mean temperature, and it keeps the day-to-day variability of the real weather. How to apply it:\n\n" +
+    "1. Establish the temperature-mortality relationship (the exposure-response function) using observed daily temperature and daily mortality counts.\n\n" +
+    "2. Get temperature time series for the factual scenario at the grid point closest to your study location.\n\n" +
+    "3. Derive the correction function (the delta) from observational data by linearly regressing global on local warming. This can be a simple subtraction, quantile mapping, or something more complex.\n\n" +
+    "4. Construct the counterfactual by applying the correction function to the observed temperature series.\n\n" +
+    "5. Calculate heat-related mortality for the observed series and for the counterfactual series.\n\n" +
+    "6. Attribution: compare the two mortality numbers. The difference is the heat-related mortality attributable to climate change.\n\n" +
+    "This method has been applied by [Vicedo-Cabrera et al. 2023](https://iopscience.iop.org/article/10.1088/1748-9326/ace0d0) and [Stuart-Smith et al. 2025](https://doi.org/10.1007/s10584-025-04011-5). The data you need are openly available (see [ATTRICI, Mengel et al. 2021](https://doi.org/10.5194/gmd-14-5269-2021) and [ISIMIP](https://data.isimip.org)), and a step-by-step tutorial is available on [GitHub](https://github.com/tinojona/Linear-regression-for-local-warming-estimates).\n\n" +
+
+    "**Option 2: Nudged climate model data**\n\n" +
+    "In short: a climate model is forced with the observed weather pattern. The model's large-scale winds are gently pulled towards a record of the real weather (a reanalysis such as ERA5), so the simulated weather follows the real weather day by day. The model is then run twice, once with present-day conditions (factual) and once with conditions without human-caused climate change (counterfactual). Because both runs follow the same real weather pattern, the difference between them shows what climate change did to the real events.\n\n" +
+    "Examples of nudged datasets that follow ERA5: the Destination Earth storyline simulations (IFS-FESOM model, present day versus a ~1950 climate) and CESM2 simulations nudged to ERA5 winds (historical versus pre-industrial forcing, Pfleiderer et al. 2026). For the method, see [van Garderen et al. 2021](https://nhess.copernicus.org/articles/21/171/2021/nhess-21-171-2021.html). How to apply it:\n\n" +
+    "1. Establish the temperature-mortality relationship using observed daily temperature and daily mortality counts.\n\n" +
+    "2. Get temperature time series for the factual scenario at the grid point closest to your study location from observational data.\n\n" +
+    "3. Derive the correction function (the delta) as the daily difference between the two simulations of the nudging experiment. \n\n" +
+    "4. Construct the counterfactual by applying the correction function to the observed temperature series.\n\n" +
+    "5. Calculate heat-related mortality for the observed series and for the counterfactual series.\n\n" +
+    "6. Attribution: compare the two mortality numbers.",
+  note:
+    "**Delta:** the difference between temperatures with and without climate change. You subtract it from the observed series to get the counterfactual.\n\n" +
+    "**Factual and counterfactual:** the factual is the world as it was (with observed emissions). The counterfactual is the same world without climate change.\n\n" +
+    "**Reanalysis (ERA5):** a gap-free record of past weather, reconstructed by combining observations with a weather model.\n\n" +
+    "**Nudging:** gently pushing a climate model towards the real large-scale weather, so that the simulated weather follows the real weather.\n\n" +
+},
 
     id7: {
       end: true,
