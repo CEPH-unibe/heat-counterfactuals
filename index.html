@@ -165,8 +165,28 @@ const TREE = {
 
     id7: {
       end: true,
-      title: "Your options",
-      text: "These are your options for creating counterfactual temperatures. You can apply your risk functions to a large set of models from DAMIP or similar to obtain a statistical distribution of impacts in both factual and counterfactual climates."
+      title: "Your option: compare climate model simulations with and without climate change",
+  text:
+    "**Your answers so far:** you are interested in a general trend, and you decided not to use the observed temperatures directly. Instead, you work with climate model simulations. This means you can describe the health impacts for a whole period, but not for specific real years or events.\n\n" +
+
+    "**How it works:** you compare the distributions of climate model simulations with and without climate change. You calculate the health impacts for each simulated world and compare the two results.\n\n" +
+    "The **factual** simulation is climate model output that assumes the emissions that really happened. It has about the same temperature distribution as the real observations, but not the same events. The **counterfactual** simulation shows the same period in a world without human-caused climate change.\n\n" +
+    "This approach only compares climate periods. It has no direct reference to the observed weather. A large set of models, for example from the Detection and Attribution Model Intercomparison Project (DAMIP) or similar projects, gives you a range of possible outcomes instead of a single number.\n\n" +
+
+    "**Step by step:**\n\n" +
+    "1. Establish the temperature-mortality relationship (the exposure-response function) using observed daily temperature and daily mortality counts.\n\n" +
+    "2. Get temperature time series from the climate model data at the grid point closest to your study location, for the factual and for the counterfactual scenario.\n\n" +
+    "3. Bias-correct these two temperature series against the observational data you used to establish the temperature-mortality relationship.\n\n" +
+    "4. Calculate heat-related mortality using the bias-corrected temperature series of the factual and the counterfactual scenario.\n\n" +
+    "5. Attribution: compare the heat-related mortality numbers of the two climate periods. The difference is the part attributable to climate change.\n\n" +
+
+    "**Example study:** [Vicedo-Cabrera et al. 2021](https://www.nature.com/articles/s41558-021-01058-x).",
+  note:
+    "**Climate period:** a long stretch of years (for example around 20 years) used to describe the typical climate. Individual years or days are not the focus.\n\n" +
+    "**Distribution:** how often each temperature occurs over a whole period, for example how many very hot days there are per summer.\n\n" +
+    "**Factual and counterfactual:** the factual is the world with the emissions that really happened. The counterfactual is the same world without human-caused climate change.\n\n" +
+    "**Bias correction:** climate models are not perfect. Their temperatures can be systematically too warm or too cold compared with the real observations. Bias correction adjusts the model temperatures so that they match the observations, which makes them suitable for the temperature-mortality relationship from step 1.\n\n" +
+    "**Nearest grid point:** climate models divide the Earth into grid cells. You use the cell closest to your study location."
     }
   }
 };
