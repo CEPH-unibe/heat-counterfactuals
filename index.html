@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Counterfactuals for heat-health attribution</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A step-by-step decision tree for choosing datasets and methods for a heat-health impact attribution study.">
+<style>
+:root{--bg:#f5f6f7;--card:#fff;--ink:#1d2127;--muted:#5d6570;--line:#dcdfe3;--heat:#c42d25;--heat-dark:#9e2019;--heat-soft:#fbecea}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:var(--card);border-bottom:4px solid var(--heat);padding:1.4rem 1.25rem 1.1rem}
+.wrap{max-width:1080px;margin:0 auto}
+header h1{margin:0;font:600 1.5rem/1.25 Georgia,"Times New Roman",serif}
+header p{margin:.25rem 0 0;color:var(--muted)}
+main.wrap{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:1.5rem;padding:1.5rem 1.25rem 2.5rem;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:1.4rem 1.5rem}
+.main-card{border-left:4px solid var(--heat)}
+.step{margin:0 0 .5rem;color:var(--muted);font-size:.9rem}
+h2{margin:0 0 1.2rem;font:600 1.4rem/1.35 Georgia,"Times New Roman",serif;outline:none}
+.answers{display:grid;gap:.6rem;margin:0 0 1.4rem;padding:0;list-style:none}
+.answers button{width:100%;text-align:left;padding:.8rem 1rem;font:inherit;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:6px;cursor:pointer}
+.answers button:hover{border-color:var(--heat);background:var(--heat-soft)}
+.nav{display:flex;gap:.6rem;flex-wrap:wrap}
+.nav button,.link-btn{font:inherit;font-size:.92rem;padding:.4rem .8rem;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);cursor:pointer}
+.nav button:hover{border-color:var(--ink)}
+.primary{background:var(--heat)!important;border-color:var(--heat)!important;color:#fff!important}
+.primary:hover{background:var(--heat-dark)!important}
+button:focus-visible,a:focus-visible,h2:focus-visible{outline:3px solid #1d63d6;outline-offset:2px}
+aside{position:sticky;top:1rem;display:grid;gap:1rem}
+aside h3{margin:0 0 .6rem;font-size:1rem}
+aside p{margin:0 0 .7rem;font-size:.93rem}
+aside p:last-child{margin-bottom:0}
+.empty{color:var(--muted);font-style:italic}
+a{color:var(--heat-dark)}
+.path{margin:0;padding:0;list-style:none;display:grid;gap:.7rem}
+.path li{padding-left:.8rem;border-left:3px solid var(--heat);font-size:.9rem}
+.path .q{color:var(--muted);display:block}
+.path .a{font-weight:600}
+.link-btn{padding:0;border:0;background:none;color:var(--heat-dark);text-decoration:underline;font-size:.85rem}
+.result{background:var(--heat-soft);border-radius:6px;padding:1rem 1.1rem;margin:0 0 1.4rem}
+.result p{margin:0}
+.summary{margin:0 0 1.4rem;padding:0;list-style:none;display:grid;gap:.8rem}
+.summary .q{display:block;color:var(--muted);font-size:.9rem}
+.summary .a{font-weight:600}
+h3.sub{margin:0 0 .6rem;font-size:1rem}
+footer{max-width:1080px;margin:0 auto;padding:0 1.25rem 2rem;color:var(--muted);font-size:.85rem}
+@media (max-width:820px){main.wrap{grid-template-columns:1fr}aside{position:static}}
+@media print{aside,.nav{display:none}main.wrap{display:block}body{background:#fff}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Counterfactuals for heat-health attribution</h1>
+  <p>A decision tree for choosing datasets and methods for your study.</p>
+</div></header>
+
+<main class="wrap">
+  <section class="card main-card" id="main" aria-live="polite"></section>
+  <aside>
+    <div class="card"><h3>Notes on this step</h3><div id="notes"></div></div>
+    <div class="card"><h3>Your path</h3><div id="path"></div></div>
+  </aside>
+</main>
+<footer>Climate Epidemiology and Public Health group (CEPH), University of Bern. Draft: content is still being developed.</footer>
+
+<script>
+/*
+  DECISION TREE CONTENT: edit this file only.
+
+  Question node:
+    id: { question: "...", note: "side explanation", answers: [ { label: "...", next: "other_id" }, ... ] }
+  End node (result):
+    id: { end: true, title: "...", text: "..." }
+
+  Text rules: a blank line starts a new paragraph.
+  Links: [link text](https://example.org)
+*/
+const TREE = {
+  start: "id1",
+  nodes: {
+    id1: {
+      question: "Are you interested in a specific event or a general trend?",
+      note:
+        "**Event:** an event can last a couple of days or several years. Here, an event refers to something that was actually observed, such as the 2026 super El Niño or the hot summer of 2003 in Europe. Example: [Vicedo-Cabrera et al. 2023](https://iopscience.iop.org/article/10.1088/1748-9326/ace0d0).\n\n" +
+        "**Trend:** a trend analysis looks at the general relationship or association, without making claims about specific effects at specific times. Example: [Vicedo-Cabrera et al. 2021](https://www.nature.com/articles/s41558-021-01058-x).",
+      answers: [
+        { label: "Event", next: "id2" },
+        { label: "Trend", next: "id3" }
+      ]
+    },
+
+    id2: {
+      question: "Are you interested in the health outcomes of a specific weather event (days to weeks) or of a longer time series (year or years)?",
+      note: "",
+      answers: [
+        { label: "Days to weeks", next: "id4" },
+        { label: "Year(s)", next: "id5" }
+      ]
+    },
+
+    id3: {
+      question: "Do you want to keep the observed impacts in your study, or are you fine with simulating a statistical distribution of observed and counterfactual impacts?",
+      note: "If you do not keep the observed impacts, you cannot extract the health impacts for specific years.",
+      answers: [
+        { label: "True observed impacts", next: "id6" },
+        { label: "Simulated impacts", next: "id7" }
+      ]
+    },
+
+    id4: {
+      end: true,
+      title: "Your options",
+      text: "These are your options for creating counterfactual temperatures. You can create a delta value that you subtract from your observed (factual) exposure, using analogues, forecasts, ATTRICI, or nudged climate simulations."
+    },
+
+    id5: {
+      end: true,
+      title: "Your options",
+      text: "These are your options for creating counterfactual temperatures. You can create a delta value that you subtract from your observed (factual) exposure, using ATTRICI or nudged climate simulations."
+    },
+
+    id6: {
+      end: true,
+      title: "Your options",
+      text: "These are your options for creating counterfactual temperatures. You can create a delta value that you subtract from your observed (factual) exposure, using ATTRICI or nudged climate simulations."
+    },
+
+    id7: {
+      end: true,
+      title: "Your options",
+      text: "These are your options for creating counterfactual temperatures. You can apply your risk functions to a large set of models from DAMIP or similar to obtain a statistical distribution of impacts in both factual and counterfactual climates."
+    }
+  }
+};
+</script>
+<script>
+const N = TREE.nodes;
+let hist = [TREE.start];   // visited node ids
+let picks = [];            // chosen answer index per answered node
+const $ = id => document.getElementById(id);
+
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+function fmt(s){
+  if(!s) return "";
+  return esc(s).split(/\n\s*\n/).map(p =>
+    "<p>" + p
+      .replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>")
+      .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>')
+      .replace(/(^|[\s(])(https?:\/\/[^\s<)]+)/g,'$1<a href="$2" target="_blank" rel="noopener">$2</a>')
+    + "</p>").join("");
+}
+
+function answered(){ // [{q, a}] for each completed step
+  return picks.map((p,i) => { const n = N[hist[i]]; return {q:n.question, a:n.answers[p].label}; });
+}
+
+function rewind(k){ hist.length = k+1; picks.length = k; render(); }
+function choose(i){ const n = N[hist[hist.length-1]]; picks.push(i); hist.push(n.answers[i].next); render(); }
+function back(){ if(picks.length) rewind(picks.length-1); }
+function restart(){ rewind(0); }
+
+function summaryText(){
+  const cur = N[hist[hist.length-1]];
+  const lines = answered().map((s,i) => (i+1)+". "+s.q+"\n   -> "+s.a);
+  return "Counterfactuals for heat-health attribution: my path\n\n"+lines.join("\n")+"\n\nResult: "+cur.text;
+}
+
+function render(){
+  const id = hist[hist.length-1], n = N[id];
+  const main = $("main");
+  const nav = (extra) => '<div class="nav">'+(picks.length?'<button type="button" id="back">Back</button>':'')+
+    (picks.length?'<button type="button" id="restart">Start over</button>':'')+(extra||"")+'</div>';
+
+  if(n.end){
+    const items = answered().map(s => '<li><span class="q">'+esc(s.q)+'</span><span class="a">'+esc(s.a)+'</span></li>').join("");
+    main.innerHTML =
+      '<p class="step">Result</p><h2 tabindex="-1" id="h">'+esc(n.title||"Result")+'</h2>'+
+      '<div class="result">'+fmt(n.text)+'</div>'+
+      '<h3 class="sub">Your answers</h3><ol class="summary">'+items+'</ol>'+
+      nav('<button type="button" id="copy" class="primary">Copy summary</button><button type="button" id="print">Print</button>');
+  } else {
+    main.innerHTML =
+      '<p class="step">Question '+(picks.length+1)+'</p><h2 tabindex="-1" id="h">'+esc(n.question)+'</h2>'+
+      '<ul class="answers">'+n.answers.map((a,i)=>'<li><button type="button" data-i="'+i+'">'+esc(a.label)+'</button></li>').join("")+'</ul>'+
+      nav();
+    main.querySelectorAll(".answers button").forEach(b => b.onclick = () => choose(+b.dataset.i));
+  }
+  if($("back")) $("back").onclick = back;
+  if($("restart")) $("restart").onclick = restart;
+  if($("print")) $("print").onclick = () => window.print();
+  if($("copy")) $("copy").onclick = async e => {
+    try { await navigator.clipboard.writeText(summaryText()); e.target.textContent = "Copied"; }
+    catch(_) { e.target.textContent = "Copy failed: select the text instead"; }
+  };
+
+  $("notes").innerHTML = n.note ? fmt(n.note) : '<p class="empty">No additional notes for this step yet.</p>';
+
+  const a = answered();
+  $("path").innerHTML = a.length
+    ? '<ol class="path">'+a.map((s,i)=>'<li><span class="q">'+esc(s.q)+'</span><span class="a">'+esc(s.a)+'</span> <button type="button" class="link-btn" data-k="'+i+'">Change</button></li>').join("")+'</ol>'
+    : '<p class="empty">Your answers will appear here.</p>';
+  $("path").querySelectorAll("[data-k]").forEach(b => b.onclick = () => rewind(+b.dataset.k));
+
+  if(picks.length) $("h").focus();
+}
+render();
+</script>
+</body>
+</html>
